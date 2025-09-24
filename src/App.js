@@ -1,33 +1,103 @@
-import logo from './logo.svg';
-import './App.css';
-import { useEffect, useState } from 'react';
-import { getAllPokemonList } from './api/pokemon';
+import { useEffect, useState } from "react";
+import "./App.css";
 
 function App() {
-  const [pokemonData,setPokemonData] = useState([]);
-  
-  useEffect(() => {
-    async function fetchData(){
-      const data = await getAllPokemonList();
-      setPokemonData(data?.results);
-    }
-    fetchData();
-  },[])
-  return (
-    <div style={{marginTop:'40px',justifyContent:'space-around',display:'flex',flexWrap:'wrap', width:'90%', margin:'auto'}}>
-      
-      {pokemonData?.map((poke,i) => {
-        return (
-          <div style={{width: '400px',height:'330px', border:'2px solid #000000', margin:'30px 10px'}}>
-              <div style={{padding:'5px 10px'}}>
-                <p style={{fontWeight:'bold',textTransform:'capitalize'}}> {poke.name}</p>
-              </div>
-              <img style={{height: '300px', width:'300px'}} alt="pokemon" src={`https://img.pokemondb.net/artwork/large/${poke.name}.jpg`}/>
-          </div>
-        )
-      })}
-      <div>
+  const [notes, setNotes] = useState([]);
+  const [input, setInput] = useState("");
 
+  // Load notes từ localStorage khi app khởi chạy
+  useEffect(() => {
+    const savedNotes = localStorage.getItem("notes");
+    if (savedNotes) {
+      setNotes(JSON.parse(savedNotes));
+    }
+  }, []);
+
+  // Cập nhật localStorage khi notes thay đổi
+  useEffect(() => {
+    localStorage.setItem("notes", JSON.stringify(notes));
+  }, [notes]);
+
+  // Hàm thêm note
+  const addNote = () => {
+    if (input.trim() === "") return;
+    setNotes([...notes, { id: Date.now(), text: input }]);
+    setInput("");
+  };
+
+  // Hàm xóa note
+  const deleteNote = (id) => {
+    setNotes(notes.filter((note) => note.id !== id));
+  };
+
+  return (
+    <div style={{ width: "90%", margin: "40px auto", textAlign: "center" }}>
+      <h1>Ứng dụng ghi chú (PWA)</h1>
+
+      {/* Ô nhập */}
+      <div style={{ marginBottom: "20px" }}>
+        <textarea
+          rows="3"
+          style={{ width: "60%", padding: "10px" }}
+          placeholder="Viết ghi chú..."
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <br />
+        <button
+          onClick={addNote}
+          style={{
+            marginTop: "10px",
+            padding: "10px 20px",
+            background: "#4CAF50",
+            color: "white",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          Thêm
+        </button>
+      </div>
+
+      {/* Danh sách notes */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: "20px",
+        }}
+      >
+        {notes.map((note) => (
+          <div
+            key={note.id}
+            style={{
+              width: "250px",
+              minHeight: "100px",
+              border: "2px solid #000",
+              padding: "10px",
+              position: "relative",
+              textAlign: "left",
+            }}
+          >
+            <p>{note.text}</p>
+            <button
+              onClick={() => deleteNote(note.id)}
+              style={{
+                position: "absolute",
+                top: "5px",
+                right: "5px",
+                background: "red",
+                color: "white",
+                border: "none",
+                cursor: "pointer",
+                padding: "5px",
+              }}
+            >
+              ❌
+            </button>
+          </div>
+        ))}
       </div>
     </div>
   );
